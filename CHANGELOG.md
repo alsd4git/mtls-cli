@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Use portable atomic directory locks for certificate lifecycle operations and
+  the password ledger, removing the `flock` requirement from the current source.
+- Use a Bash-compatible fixed file descriptor for PKCS#12 password input.
+- Clarify source checkout setup and the difference between current macOS
+  instructions and the published v1.0.0 release.
+
 ## [1.0.0] - 2026-08-23
 
 ### Added
