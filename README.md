@@ -10,7 +10,20 @@ CLI for certificate operations.
 
 ## Quick start
 
-Install the [requirements](#requirements), then start a local CA:
+Install the [requirements](#requirements), then obtain a source checkout:
+
+```bash
+git clone https://github.com/alsd4git/mtls-cli.git
+cd mtls-cli
+```
+
+This quick start follows the current `main` branch. The latest published
+release, [v1.0.0](https://github.com/alsd4git/mtls-cli/releases/tag/v1.0.0),
+predates the portable directory locks used on `main` and still requires
+`flock`. Use the current checkout for the macOS instructions below; the
+portability changes are recorded under [Unreleased](CHANGELOG.md#unreleased).
+
+Create the private local configuration and start the CA:
 
 ```bash
 cp .env.example .env
@@ -100,7 +113,9 @@ it:
 
 - Docker with Compose
 - Bash on Linux or macOS
-- `step`, OpenSSL, `zip`, and `unzip`
+- Git to obtain the source checkout
+- `step`, OpenSSL, `curl`, `zip`, and `unzip`
+- Python 3 for the optional `serve-certs.sh` download server
 - optional: `qrencode` for terminal QR codes
 
 `./init_cli.sh` installs the command-line dependencies on Debian-based Linux
@@ -115,10 +130,11 @@ Windows is not a supported execution target.
 
 ## Start the certificate authority
 
+From the checkout created in the quick start, prepare `.env` if you have not
+already done so. Preserve an existing configuration when returning to a CA:
+
 ```bash
-git clone https://github.com/alsd4git/mtls-cli.git
-cd mtls-cli
-cp .env.example .env
+[ -f .env ] || cp .env.example .env
 ```
 
 Set a strong `STEP_CA_PASSWORD` in `.env`, then start the CA:
