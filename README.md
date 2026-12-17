@@ -17,11 +17,9 @@ git clone https://github.com/alsd4git/mtls-cli.git
 cd mtls-cli
 ```
 
-This quick start follows the current `main` branch. The latest published
-release, [v1.0.0](https://github.com/alsd4git/mtls-cli/releases/tag/v1.0.0),
-predates the portable directory locks used on `main` and still requires
-`flock`. Use the current checkout for the macOS instructions below; the
-portability changes are recorded under [Unreleased](CHANGELOG.md#unreleased).
+For a versioned checkout, run `git switch --detach v1.0.1` after cloning.
+On macOS, use v1.0.1 or later. These versions use portable directory locks
+instead of the `flock` command required by v1.0.0.
 
 Create the private local configuration and start the CA:
 
