@@ -104,14 +104,16 @@ assert_contains "$inventory_output" valid
 PATH="$temporary_dir/bin:$PATH" "$REPO_DIR/cert-manager.sh" renew alice >/dev/null
 [[ -s $OUT_DIR/alice/alice.p12 ]] || fail "renewal did not rebuild P12"
 [[ -s $OUT_DIR/alice/alice-certs.zip ]] || fail "renewal did not rebuild ZIP"
-if unzip -Z1 "$OUT_DIR/alice/alice-certs.zip" | grep -q 'alice.key'; then
+archive_entries=$(unzip -Z1 "$OUT_DIR/alice/alice-certs.zip")
+if grep -Fq 'alice.key' <<<"$archive_entries"; then
   fail "raw private key was included in the default ZIP"
 fi
 unzip -t "$OUT_DIR/alice/alice-certs.zip" >/dev/null \
   || fail "default ZIP should be readable without a redundant ZIP password"
-find "$OUT_DIR/alice" -name 'alice.crt.before-renew.*' -print -quit | grep -q . \
-  || fail "renewal did not retain a certificate backup"
-tail -n1 "$PASSWORD_LOG" | grep -q ',renewed$' || fail "renewal was not recorded"
+backup=$(find "$OUT_DIR/alice" -name 'alice.crt.before-renew.*' -print -quit)
+[[ -n $backup ]] || fail "renewal did not retain a certificate backup"
+last_entry=$(tail -n1 "$PASSWORD_LOG")
+[[ $last_entry == *,renewed ]] || fail "renewal was not recorded"
 
 PATH="$temporary_dir/bin:$PATH" "$REPO_DIR/cert-manager.sh" revoke alice 'device retired' >/dev/null
 grep -q 'ca renew --force' "$STEP_TEST_LOG" || fail "step renewal command not invoked"
@@ -130,7 +132,8 @@ share_output=$(SHARE_IP=127.0.0.1 PORT=0 EXPIRE_SECONDS=0.1 SHARE_TMP_PARENT="$s
   "$REPO_DIR/serve-certs.sh" "$OUT_DIR/alice/alice-certs.zip")
 assert_contains "$share_output" 'Temporarily serving one file'
 assert_contains "$share_output" 'Temporary share removed'
-if find "$share_parent" -mindepth 1 -print -quit | grep -q .; then
+remaining_share=$(find "$share_parent" -mindepth 1 -print -quit)
+if [[ -n $remaining_share ]]; then
   fail "temporary share directory was not removed"
 fi
 
